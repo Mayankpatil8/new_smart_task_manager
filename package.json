@@ -1,0 +1,11 @@
+{
+  "name": "task-manager-mern",
+  "version": "1.0.0",
+  "description": "Task Manager MERN Stack",
+  "type": "module",
+  "scripts": {
+    "start": "cd backend && npm start",
+    "dev": "cd backend && npm run dev",
+    "install-all": "npm install && cd backend && npm install && cd ../client && npm install"
+  }
+}

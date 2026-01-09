@@ -103,13 +103,15 @@ export const loginUser = asyncHandler(async (req, res) => {
     const { _id, name, email, role, photo, bio, isVerified } = userExists;
 
     // set the token in the cookie
-    res.cookie("token", token, {
-      path: "/",
-      httpOnly: true,
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-      sameSite: "none", // cross-site access --> allow all third-party cookies
-      secure: true,
-    });
+    // set the token in the cookie (FIXED FOR LOCALHOST)
+res.cookie("token", token, {
+  path: "/",
+  httpOnly: true,
+  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+  sameSite: "lax",   // ✅ works on localhost
+  secure: false,     // ✅ must be false for http
+});
+
 
     // send back the user and token in the response to the client
     res.status(200).json({
@@ -130,11 +132,12 @@ export const loginUser = asyncHandler(async (req, res) => {
 // logout user
 export const logoutUser = asyncHandler(async (req, res) => {
   res.clearCookie("token", {
-    httpOnly: true,
-    sameSite: "none",
-    secure: true,
-    path: "/",
-  });
+  httpOnly: true,
+  sameSite: "lax",
+  secure: false,
+  path: "/",
+});
+
 
   res.status(200).json({ message: "User logged out" });
 });
@@ -187,18 +190,18 @@ export const userLoginStatus = asyncHandler(async (req, res) => {
   const token = req.cookies.token;
 
   if (!token) {
-    // 401 Unauthorized
-    res.status(401).json({ message: "Not authorized, please login!" });
+    return res.status(401).json({ message: "Not authorized, please login!" });
   }
-  // verify the token
+
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
   if (decoded) {
-    res.status(200).json(true);
+    return res.status(200).json(true);
   } else {
-    res.status(401).json(false);
+    return res.status(401).json(false);
   }
 });
+
 
 // email verification
 export const verifyEmail = asyncHandler(async (req, res) => {
